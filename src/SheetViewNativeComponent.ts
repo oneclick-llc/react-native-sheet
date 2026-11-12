@@ -25,7 +25,9 @@ interface NativeProps extends ViewProps {
   sheetBackgroundColor?: ColorValue;
   windowLevel?: string;
   useInlinePresentation?: boolean;
+  interceptsBackPress?: boolean;
   onSheetDismiss: DirectEventHandler<null>;
+  onSheetBackPress?: DirectEventHandler<null>;
 }
 
 // `interfaceOnly: true` tells codegen NOT to emit a default

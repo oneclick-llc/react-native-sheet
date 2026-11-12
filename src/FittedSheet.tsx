@@ -51,6 +51,15 @@ type FittedSheetChildren =
 export interface SheetProps {
   params?: FittedSheetParams;
   onSheetDismiss?: (passThroughParam?: any) => void;
+  /**
+   * Android only, dialog presentation.
+   *
+   * While set, the back press on the presented sheet calls it instead of
+   * dismissing the sheet; unset it to give back its default. The IME still
+   * takes the first press while the keyboard is shown. Inline presentation
+   * leaves back to the activity (`BackHandler`), so it is not called there.
+   */
+  onSheetBackPress?: () => void;
   children?: FittedSheetChildren;
   rootViewStyle?: StyleProp<Omit<ViewStyle, 'flex' | 'flexGrow' | 'position'>>;
 }
@@ -129,6 +138,11 @@ export class PrivateFittedSheet extends React.PureComponent<SheetProps, State> {
     this.props.onSheetDismiss?.(passValue);
   };
 
+  private onBackPress = () => {
+    this.log('onBackPress');
+    this.props.onSheetBackPress?.();
+  };
+
   componentDidMount() {
     this.log('componentDidMount');
     this.cleanup = Dimensions.addEventListener('change', () => {
@@ -202,6 +216,8 @@ export class PrivateFittedSheet extends React.PureComponent<SheetProps, State> {
       <_FittedSheet
         key={this.uniqueId.toString()}
         onSheetDismiss={this.onDismiss}
+        interceptsBackPress={!!this.props.onSheetBackPress}
+        onSheetBackPress={this.onBackPress}
         uniqueId={this.uniqueId.toString()}
         ref={this.sheetRef}
         onStartShouldSetResponder={this._shouldSetResponder}

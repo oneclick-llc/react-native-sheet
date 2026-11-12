@@ -491,6 +491,7 @@ export const MultipleExample = () => {
 | `name` | `string` | `undefined` | Optional identifier for imperative API control |
 | `params` | `SheetParams` | `{}` | Configuration options for the sheet |
 | `onSheetDismiss` | `(value?: any) => void` | `undefined` | Callback when sheet is dismissed |
+| `onSheetBackPress` | `() => void` | `undefined` | Android only, dialog presentation: while set, back on the presented sheet calls it instead of dismissing the sheet (the IME still takes the first press while the keyboard is shown) |
 | `rootViewStyle` | `ViewStyle` | `undefined` | Style for internal root view |
 | `children` | `ReactNode \| ((data?: any) => ReactNode)` | - | Content to render in sheet |
 

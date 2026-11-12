@@ -93,6 +93,11 @@ class Sheet2ViewManager(reactContext: ReactApplicationContext) : ViewGroupManage
     // iOS only
   }
 
+  override fun setInterceptsBackPress(view: Sheet2View, value: Boolean) {
+    debugLog { "setInterceptsBackPress(view.id: ${view.id}, value: $value)" }
+    view.interceptsBackPress = value
+  }
+
   override fun setUseInlinePresentation(view: Sheet2View, value: Boolean) {
     view.useInlinePresentation = value
   }

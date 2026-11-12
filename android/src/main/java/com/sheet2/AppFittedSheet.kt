@@ -38,6 +38,14 @@ internal fun AppFittedSheet.onSheetDismiss() {
   reactEventDispatcher?.dispatchEvent(SheetDismissEvent(surfaceId, id))
 }
 
+internal fun AppFittedSheet.onSheetBackPress() {
+  log("onSheetBackPress()")
+  val reactEventDispatcher =
+    UIManagerHelper.getEventDispatcherForReactTag(context as ReactContext, id)
+  val surfaceId = UIManagerHelper.getSurfaceId(context)
+  reactEventDispatcher?.dispatchEvent(SheetBackPressEvent(surfaceId, id))
+}
+
 private var presentedSheets: MutableList<String> = mutableListOf()
 
 open class AppFittedSheet(context: Context) : ViewGroup(context), LifecycleEventListener {
@@ -49,6 +57,16 @@ open class AppFittedSheet(context: Context) : ViewGroup(context), LifecycleEvent
     set(value) {
       field = value
       inlinePresenter.setDismissable(value)
+    }
+  /**
+   * Dialog presentation only: while true, back on the presented sheet emits
+   * `onSheetBackPress` instead of dismissing it. Inline presentation leaves back
+   * to the activity, where JS `BackHandler` already receives it.
+   */
+  var interceptsBackPress = false
+    set(value) {
+      field = value
+      if (!useInlinePresentation) sheet?.interceptsBackPress = value
     }
   var topLeftRightCornerRadius: Float = 0F
   var _backgroundColor: Int = Color.TRANSPARENT
@@ -180,7 +198,9 @@ open class AppFittedSheet(context: Context) : ViewGroup(context), LifecycleEvent
       val fragment = FragmentModalBottomSheet(
         modalView = mHostView,
         dismissable = dismissable,
-        isContentBackgroundLight = this@AppFittedSheet.isContentBackgroundLight
+        isContentBackgroundLight = this@AppFittedSheet.isContentBackgroundLight,
+        interceptsBackPress = interceptsBackPress,
+        onBackPress = { onSheetBackPress() }
       ) { dismissAll ->
         val parent = mHostView.parent as? ViewGroup
         parent?.removeViewAt(0)

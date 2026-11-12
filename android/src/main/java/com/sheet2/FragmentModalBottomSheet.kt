@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import androidx.activity.OnBackPressedCallback
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -24,17 +25,39 @@ class FragmentModalBottomSheet() : BottomSheetDialogFragment() {
   private var dismissable: Boolean = true
   private var isContentBackgroundLight: Boolean = false
   private var onDismiss: ((dismissAll: Boolean) -> Unit)? = null
+  private var onBackPress: (() -> Unit)? = null
   var dismissAll = false
+
+  /**
+   * While true, the dialog's back press goes to [onBackPress] instead of
+   * cancelling the dialog. The IME still takes the first press while it is shown.
+   */
+  var interceptsBackPress: Boolean = false
+    set(value) {
+      field = value
+      backPressCallback.isEnabled = value
+    }
+
+  private val backPressCallback = object : OnBackPressedCallback(false) {
+    override fun handleOnBackPressed() {
+      log("handleOnBackPressed()")
+      onBackPress?.invoke()
+    }
+  }
 
   constructor(
     modalView: ViewGroup,
     dismissable: Boolean,
     isContentBackgroundLight: Boolean,
+    interceptsBackPress: Boolean,
+    onBackPress: () -> Unit,
     onDismiss: (dismissAll: Boolean) -> Unit
   ) : this() {
     this.modalView = modalView
     this.dismissable = dismissable
     this.isContentBackgroundLight = isContentBackgroundLight
+    this.interceptsBackPress = interceptsBackPress
+    this.onBackPress = onBackPress
     this.onDismiss = onDismiss
   }
 
@@ -91,6 +114,7 @@ class FragmentModalBottomSheet() : BottomSheetDialogFragment() {
       }
     }
     dialog.setSheetBackgroundColor(Color.TRANSPARENT)
+    dialog.onBackPressedDispatcher.addCallback(backPressCallback)
 
     return dialog
   }
