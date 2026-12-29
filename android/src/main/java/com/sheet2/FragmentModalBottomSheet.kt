@@ -121,7 +121,8 @@ class FragmentModalBottomSheet() : BottomSheetDialogFragment() {
 
   fun setNewNestedScrollView(view: View) {
     log("setNewNestedScrollView(view.id: ${view.id})")
-    (dialog as CustomBottomSheetDialog).setNewNestedScrollView(view)
+    // No dialog while the show is queued; the behavior finds the scroll view on its first layout.
+    (dialog as CustomBottomSheetDialog?)?.setNewNestedScrollView(view)
   }
 
   fun collapse() {
