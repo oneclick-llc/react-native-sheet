@@ -80,7 +80,8 @@ dependencies {
   implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
   implementation 'com.google.android.material:material:1.9.0'
 
-  testImplementation 'androidx.fragment:fragment:1.8.9'
+  // A version consumers may still force; 1.8.9 passes the same tests.
+  testImplementation('androidx.fragment:fragment') { version { strictly '1.2.1' } }
   testImplementation 'junit:junit:4.13.2'
   testImplementation 'org.robolectric:robolectric:4.18.1'
 }
