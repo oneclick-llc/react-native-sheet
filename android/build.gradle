@@ -49,6 +49,10 @@ android {
     disable "GradleCompatible"
   }
 
+  testOptions {
+    unitTests.includeAndroidResources = true
+  }
+
   compileOptions {
     sourceCompatibility JavaVersion.VERSION_1_8
     targetCompatibility JavaVersion.VERSION_1_8
@@ -75,4 +79,9 @@ dependencies {
   implementation "com.facebook.react:react-android"
   implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
   implementation 'com.google.android.material:material:1.9.0'
+
+  // A version consumers may still force; 1.8.9 passes the same tests.
+  testImplementation('androidx.fragment:fragment') { version { strictly '1.2.1' } }
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.robolectric:robolectric:4.18.1'
 }

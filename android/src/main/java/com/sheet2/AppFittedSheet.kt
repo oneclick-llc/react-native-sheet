@@ -158,8 +158,26 @@ open class AppFittedSheet(context: Context) : ViewGroup(context), LifecycleEvent
     return getCurrentActivity()?.supportFragmentManager?.findFragmentByTag(name) as? FragmentModalBottomSheet
   }
 
+  /** The fragment whose add is queued and not executed yet: the manager cannot find it by tag. */
+  private var pendingSheet: FragmentModalBottomSheet? = null
+
   private val sheet: FragmentModalBottomSheet?
-    get() = findSheet(fragmentTag)
+    get() = pendingSheet ?: findSheet(fragmentTag)
+
+  private fun show(fragment: FragmentModalBottomSheet, manager: FragmentManager) {
+    try {
+      fragment.safeShow(manager, fragmentTag)
+    } catch (e: IllegalStateException) {
+      if (fragment.isAdded) throw e
+      // A mount can land inside a running transaction (a screen push), where the
+      // manager refuses commitNow; queue the add to run right after it.
+      pendingSheet = fragment
+      manager.beginTransaction()
+        .add(fragment, fragmentTag)
+        .runOnCommit { pendingSheet = null }
+        .commitAllowingStateLoss()
+    }
+  }
 
   override fun setId(id: Int) {
     log("setId($id)")
@@ -228,7 +246,7 @@ open class AppFittedSheet(context: Context) : ViewGroup(context), LifecycleEvent
       }
 
       getCurrentActivity()?.supportFragmentManager?.let {
-        fragment.safeShow(it, fragmentTag)
+        show(fragment, it)
         if (stacked) {
           if (presentedSheets.contains(fragmentTag)) return
           presentedSheets.add(fragmentTag)
